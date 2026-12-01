@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ipython-exec-client"
+dynamic = ["version"]
+description = "Standard-library clients (HTTP, TCP, UDP) for the IPython Exec Server"
+requires-python = ">=3.12"
+classifiers = ["Programming Language :: Python :: 3 :: Only", "Typing :: Typed"]
+dependencies = []
+
+[project.scripts]
+exec-client = "exec_client.cli:main"
+
+[tool.setuptools]
+packages = ["exec_client"]
+
+[tool.setuptools.dynamic]
+version = { attr = "exec_client.__version__" }
+
+[tool.setuptools.package-data]
+exec_client = ["py.typed"]

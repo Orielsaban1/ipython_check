@@ -1,0 +1,46 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install the server, the client and the dev tools
+        run: pip install ".[dev]" ./client
+      - name: Lint
+        run: ruff check . && ruff format --check .
+      - name: Type-check (strict)
+        run: mypy
+      - name: Unit tests
+        run: pytest -m "not integration"
+      - name: Integration tests (real kernel, real sockets, real wheels)
+        run: pytest -m integration
+
+  build:
+    needs: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install build twine
+      - name: Build sdists and wheels
+        run: python -m build --outdir dist . && python -m build --outdir dist client
+      - name: Check the distributions
+        run: twine check dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/

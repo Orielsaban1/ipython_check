@@ -1,0 +1,9 @@
+{
+  "code": "total = sum(numbers)\nprint(f'Hello {name}, the total is {total}')\ntotal * 2",
+  "variables": {
+    "name": "Dana",
+    "numbers": [1, 2, 3, 4, 5]
+  },
+  "return_variables": ["total"],
+  "timeout": 10
+}

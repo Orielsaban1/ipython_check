@@ -1,0 +1,28 @@
+{
+  "_comment": "Server settings. Environment variables (same names in UPPER case) override these. workspace_dir is relative to this file. Keys starting with _ are ignored.",
+  "enabled_servers": [
+    "http",
+    "tcp",
+    "udp"
+  ],
+  "bind_host": "127.0.0.1",
+  "http_port": 8000,
+  "tcp_port": 8001,
+  "udp_port": 8002,
+  "log_level": "info",
+  "api_key": "",
+  "kernel_name": "python3",
+  "workspace_dir": "workspace",
+  "kernel_startup_timeout": 60,
+  "kernel_autoreload": true,
+  "kernel_preload_modules": [],
+  "kernel_startup_code": "",
+  "exec_timeout_default": 30,
+  "exec_timeout_max": 600,
+  "interrupt_grace": 5,
+  "max_queue_size": 100,
+  "queue_timeout": 300,
+  "max_output_chars": 1000000,
+  "max_code_chars": 1000000,
+  "max_upload_mb": 100
+}

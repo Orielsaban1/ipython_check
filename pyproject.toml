@@ -1,0 +1,82 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ipython-exec-server"
+dynamic = ["version"]  # single source of truth: exec_server.__version__
+description = "HTTP, TCP and UDP servers that run client code in one shared, long-lived IPython kernel"
+readme = "README.md"
+requires-python = ">=3.12"
+keywords = ["ipython", "jupyter", "kernel", "remote execution", "fastapi", "tcp", "udp"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Framework :: AsyncIO",
+    "Framework :: FastAPI",
+    "Intended Audience :: Developers",
+    "Operating System :: POSIX",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Interpreters",
+    "Typing :: Typed",
+]
+# TODO before publishing: add `license`, `authors` and `[project.urls]` (Homepage, Source, Issues).
+dependencies = [
+    "fastapi>=0.115,<1.0",
+    "uvicorn[standard]>=0.30,<1.0",
+    "python-multipart>=0.0.9",
+    "pydantic>=2.7,<3",
+    "jupyter_client>=8.6,<9",
+    "ipykernel>=6.29,<8",
+    "ipython>=8.20",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27", "anyio>=4", "mypy>=1.10", "ruff>=0.5", "build>=1.2", "twine>=5", "setuptools>=69", "wheel>=0.43"]
+
+[project.scripts]
+exec-server = "exec_server.__main__:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "exec_server.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+exec_server = ["py.typed", "resources/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "client", "."]
+addopts = "-ra --strict-markers --import-mode=importlib"
+markers = [
+    "integration: tests that use real resources (a real IPython kernel, the real app, files)",
+    "anyio: run an async test on an event loop (provided by the anyio pytest plugin)",
+]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+mypy_path = "src:client"
+packages = ["exec_server", "exec_client"]
+
+[[tool.mypy.overrides]]
+module = ["jupyter_client.*", "fastapi.*", "uvicorn.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+# FastAPI route decorators; fully typed once FastAPI is installed.
+module = ["exec_server.servers.http.*"]
+disallow_untyped_decorators = false
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["src", "client", "."]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["B008", "RUF001", "RUF003"]  # FastAPI's Depends()/File() in defaults is the intended style
